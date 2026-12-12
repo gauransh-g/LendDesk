@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build outputs & coverage
+dist/
+build/
+coverage/
+client/dist/
+
+# Logs & caches
+*.log
+npm-debug.log*
+.eslintcache
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

@@ -98,6 +98,25 @@ export function LoginPage() {
         <p className={styles.footer}>
           New to LendDesk? <Link to="/register">Create an account</Link>
         </p>
+
+        <div className={styles.demoBox}>
+          <span>
+            Trying the demo? Use <strong>demo@lenddesk.app</strong> / <strong>DemoPass123!</strong>{' '}
+            (seeded via <code>npm run seed</code>).
+          </span>
+          <button
+            type="button"
+            className={styles.demoBtn}
+            onClick={() => {
+              setEmail('demo@lenddesk.app');
+              setPassword('DemoPass123!');
+              setFieldErrors({});
+              setFormError('');
+            }}
+          >
+            Fill demo credentials
+          </button>
+        </div>
       </section>
     </main>
   );

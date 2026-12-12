@@ -13,6 +13,7 @@
     "dev:client": "npm run dev --workspace=client",
     "build": "npm run build --workspace=client",
     "start": "npm run start --workspace=server",
+    "seed": "npm run seed --workspace=server",
     "test": "npm test --workspace=server",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

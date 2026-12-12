@@ -24,7 +24,7 @@ export function RegisterPage() {
       await register({ name, email, password });
       navigate('/', { replace: true });
     } catch (err) {
-      if (err.details && typeof err.details === 'object') {
+      if (err.details && typeof err.details === 'object' && !Array.isArray(err.details)) {
         setFieldErrors(err.details);
       }
       setFormError(err.message || 'Unable to create account');

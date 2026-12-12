@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { AUTH_COOKIE_NAME, verifyAuthToken } from '../utils/jwt.js';
@@ -16,6 +17,10 @@ export async function requireAuth(req, _res, next) {
   try {
     payload = verifyAuthToken(token);
   } catch {
+    return next(new AppError(401, 'UNAUTHORIZED', 'Invalid or expired session'));
+  }
+
+  if (!payload?.sub || !mongoose.isValidObjectId(payload.sub)) {
     return next(new AppError(401, 'UNAUTHORIZED', 'Invalid or expired session'));
   }
 

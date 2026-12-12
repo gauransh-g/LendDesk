@@ -15,25 +15,39 @@ async function request(path, options = {}) {
   const { body, headers, ...rest } = options;
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
 
-  const response = await fetch(path, {
-    credentials: 'include',
-    headers: {
-      ...(!isFormData && body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...headers,
-    },
-    body: body !== undefined && !isFormData ? JSON.stringify(body) : body,
-    ...rest,
-  });
+  let response;
+  try {
+    response = await fetch(path, {
+      credentials: 'include',
+      headers: {
+        ...(!isFormData && body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...headers,
+      },
+      body: body !== undefined && !isFormData ? JSON.stringify(body) : body,
+      ...rest,
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      'NETWORK_ERROR',
+      'Unable to reach the server. Please check that the server is running.'
+    );
+  }
 
   const contentType = response.headers.get('content-type') || '';
   const payload = contentType.includes('application/json') ? await response.json() : null;
 
   if (!response.ok) {
     const apiErr = payload?.error;
+    const fallbackMessage =
+      response.status >= 500
+        ? 'Server error or service unavailable. Please try again.'
+        : `Request failed with status ${response.status}`;
+
     throw new ApiError(
       response.status,
       apiErr?.code || 'REQUEST_FAILED',
-      apiErr?.message || `Request failed with status ${response.status}`,
+      apiErr?.message || fallbackMessage,
       apiErr?.details ?? null
     );
   }

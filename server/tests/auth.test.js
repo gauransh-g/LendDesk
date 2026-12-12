@@ -1,4 +1,5 @@
 import express from 'express';
+import jwt from 'jsonwebtoken';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
@@ -142,13 +143,21 @@ describe('Phase 2 authentication API', () => {
     expect(unknownEmail.body.error.code).toBe('INVALID_CREDENTIALS');
   });
 
-  it('returns 401 when auth cookie token is invalid', async () => {
+  it('returns 401 when auth cookie token is invalid or has malformed subject', async () => {
     const res = await request(app)
       .get('/api/auth/me')
       .set('Cookie', ['lenddesk_token=invalid.jwt.token']);
 
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('UNAUTHORIZED');
+
+    const badSubToken = jwt.sign({ sub: 'not-an-object-id' }, process.env.JWT_SECRET);
+    const badSubRes = await request(app)
+      .get('/api/auth/me')
+      .set('Cookie', [`lenddesk_token=${badSubToken}`]);
+
+    expect(badSubRes.status).toBe(401);
+    expect(badSubRes.body.error.code).toBe('UNAUTHORIZED');
   });
 
   it('rate limiter returns 429 in standard error shape after exceeding limit', async () => {

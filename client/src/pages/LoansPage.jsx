@@ -102,7 +102,7 @@ export function LoansPage() {
       setPage(1);
       setReloadTick((prev) => prev + 1);
     } catch (err) {
-      if (err.details && typeof err.details === 'object') {
+      if (err.details && typeof err.details === 'object' && !Array.isArray(err.details)) {
         setFormErrors(err.details);
       } else {
         setFormMessage(err.message || 'Unable to record loan');

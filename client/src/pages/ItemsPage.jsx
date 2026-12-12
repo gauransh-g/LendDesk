@@ -38,11 +38,14 @@ export function ItemsPage() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setSearchQuery(searchInput.trim());
-      setPage(1);
+      const trimmed = searchInput.trim();
+      if (trimmed !== searchQuery) {
+        setSearchQuery(trimmed);
+        setPage(1);
+      }
     }, 250);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, searchQuery]);
 
   useEffect(() => {
     let ignore = false;
@@ -101,7 +104,7 @@ export function ItemsPage() {
       setPage(1);
       setReloadTick((prev) => prev + 1);
     } catch (err) {
-      if (err.details && typeof err.details === 'object') {
+      if (err.details && typeof err.details === 'object' && !Array.isArray(err.details)) {
         setCreateErrors(err.details);
       } else {
         setCreateMessage(err.message || 'Unable to add item');
@@ -143,7 +146,7 @@ export function ItemsPage() {
       setEditingId(null);
       setReloadTick((prev) => prev + 1);
     } catch (err) {
-      if (err.details && typeof err.details === 'object') {
+      if (err.details && typeof err.details === 'object' && !Array.isArray(err.details)) {
         setEditErrors(err.details);
       } else {
         setEditMessage(err.message || 'Unable to update item');

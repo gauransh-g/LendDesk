@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { itemsApi } from '../api/items.js';
 import { loansApi } from '../api/loans.js';
 import styles from './LoansPage.module.css';
@@ -10,15 +11,20 @@ const STATUS_TABS = [
   { value: 'returned', label: 'Returned' },
 ];
 
+const VALID_STATUSES = new Set(['active', 'overdue', 'returned']);
+
 function getTodayUtcDate() {
   return new Date().toISOString().slice(0, 10);
 }
 
 export function LoansPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawStatus = searchParams.get('status') || '';
+  const statusFilter = VALID_STATUSES.has(rawStatus) ? rawStatus : '';
+
   const [loans, setLoans] = useState([]);
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
-  const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
   const [reloadTick, setReloadTick] = useState(0);
 
@@ -120,7 +126,11 @@ export function LoansPage() {
   }
 
   function handleFilterChange(nextStatus) {
-    setStatusFilter(nextStatus);
+    if (nextStatus) {
+      setSearchParams({ status: nextStatus });
+    } else {
+      setSearchParams({});
+    }
     setPage(1);
   }
 

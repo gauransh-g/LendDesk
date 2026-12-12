@@ -1,9 +1,10 @@
-import { env } from './config/env.js';
+import { env, getJwtSecret } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import app from './app.js';
 
 async function startServer() {
   try {
+    getJwtSecret();
     await connectDB(env.mongoUri);
     console.log('Connected to MongoDB');
 

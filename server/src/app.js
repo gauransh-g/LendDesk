@@ -9,6 +9,7 @@ import authRoutes from './routes/authRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import itemRoutes from './routes/itemRoutes.js';
 import loanRoutes from './routes/loanRoutes.js';
+import statsRoutes from './routes/statsRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -26,6 +27,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/items', itemRoutes);
 app.use('/api/loans', loanRoutes);
+app.use('/api/stats', statsRoutes);
 app.use('/api', notFoundHandler);
 
 if (env.isProduction && fs.existsSync(path.join(clientDistPath, 'index.html'))) {

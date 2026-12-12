@@ -1,4 +1,5 @@
 import { Item } from '../models/Item.js';
+import { Loan } from '../models/Loan.js';
 import { AppError } from '../utils/AppError.js';
 import { assertValidObjectId } from '../utils/objectId.js';
 import { escapeRegex } from '../utils/regex.js';
@@ -132,6 +133,16 @@ export async function updateItem(ownerId, itemId, updates) {
 
 export async function deleteItem(ownerId, itemId) {
   assertValidObjectId(itemId, 'item ID');
+
+  const hasOpenLoan = await Loan.exists({
+    owner: ownerId,
+    item: itemId,
+    returnedAt: null,
+  });
+
+  if (hasOpenLoan) {
+    throw new AppError(409, 'ITEM_ON_LOAN', 'Cannot delete an item that has open loans');
+  }
 
   const deleted = await Item.findOneAndDelete({
     _id: itemId,
